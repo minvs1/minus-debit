@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Debit Minus Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .drop-zone {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            cursor: pointer;
+        }
+
+        .drop-zone:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .drop-zone-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .drop-zone-text {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .drop-zone-hint {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .download-btn {
+            display: none;
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .info-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box ul {
+            color: #666;
+            font-size: 14px;
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Excel Debit Converter</h1>
+        <p class="subtitle">Add minus signs to debit amounts in your Excel files</p>
+
+        <div class="drop-zone" id="dropZone">
+            <div class="drop-zone-icon">📊</div>
+            <div class="drop-zone-text">Drag & Drop Excel File Here</div>
+            <div class="drop-zone-hint">or click to browse</div>
+        </div>
+
+        <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls">
+
+        <div class="status" id="status"></div>
+
+        <button class="download-btn" id="downloadBtn">Download Modified File</button>
+
+        <div class="info-box">
+            <h3>How it works:</h3>
+            <ul>
+                <li>Upload your bank statement Excel file</li>
+                <li>The app identifies debit amounts (positive values in "Debit" column)</li>
+                <li>Adds minus signs to all debit amounts</li>
+                <li>Download the modified file</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let processedWorkbook = null;
+        let originalFileName = '';
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const status = document.getElementById('status');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // Click to upload
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Drag and drop handlers
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function handleFile(file) {
+            if (!file.name.match(/\.(xlsx|xls)$/)) {
+                showStatus('Please upload a valid Excel file (.xlsx or .xls)', 'error');
+                return;
+            }
+
+            originalFileName = file.name;
+            showStatus('Processing file...', 'info');
+            downloadBtn.style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    processWorkbook(workbook);
+
+                    processedWorkbook = workbook;
+                    showStatus('✓ File processed successfully! Debit amounts now have minus signs.', 'success');
+                    downloadBtn.style.display = 'block';
+                } catch (error) {
+                    showStatus('Error processing file: ' + error.message, 'error');
+                }
+            };
+
+            reader.onerror = () => {
+                showStatus('Error reading file', 'error');
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processWorkbook(workbook) {
+            workbook.SheetNames.forEach(sheetName => {
+                const worksheet = workbook.Sheets[sheetName];
+                const range = XLSX.utils.decode_range(worksheet['!ref']);
+
+                // Find the payment type column and amount column
+                let paymentTypeCol = -1;
+                let amountCol = -1;
+
+                // Search headers
+                for (let col = range.s.c; col <= range.e.c; col++) {
+                    const cellAddress = XLSX.utils.encode_cell({ r: 0, c: col });
+                    const cell = worksheet[cellAddress];
+                    if (cell && cell.v && typeof cell.v === 'string') {
+                        const header = cell.v.toLowerCase();
+                        if (header.includes('payment typ') || header.includes('payment type')) {
+                            paymentTypeCol = col;
+                        }
+                        if (header.includes('operation amount') || header.includes('amount')) {
+                            amountCol = col;
+                        }
+                    }
+                }
+
+                // If we found both columns, process the rows
+                if (paymentTypeCol !== -1 && amountCol !== -1) {
+                    for (let row = range.s.r + 1; row <= range.e.r; row++) {
+                        const typeAddress = XLSX.utils.encode_cell({ r: row, c: paymentTypeCol });
+                        const amountAddress = XLSX.utils.encode_cell({ r: row, c: amountCol });
+
+                        const typeCell = worksheet[typeAddress];
+                        const amountCell = worksheet[amountAddress];
+
+                        // If payment type is DEBIT, make amount negative
+                        if (typeCell && typeCell.v &&
+                            typeof typeCell.v === 'string' &&
+                            typeCell.v.toUpperCase() === 'DEBIT') {
+
+                            if (amountCell && amountCell.v !== null && amountCell.v !== undefined && amountCell.v !== '') {
+                                const value = parseFloat(amountCell.v);
+                                if (!isNaN(value) && value > 0) {
+                                    amountCell.v = -Math.abs(value);
+                                    amountCell.t = 'n';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            if (!processedWorkbook) {
+                showStatus('No file to download', 'error');
+                return;
+            }
+
+            try {
+                const wbout = XLSX.write(processedWorkbook, {
+                    bookType: 'xlsx',
+                    type: 'array',
+                    cellStyles: true
+                });
+
+                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = originalFileName.replace(/\.xlsx?$/i, '_modified.xlsx');
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showStatus('✓ File downloaded successfully!', 'success');
+            } catch (error) {
+                showStatus('Error downloading file: ' + error.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>
