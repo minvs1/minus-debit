@@ -4,196 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Excel Debit Minus Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
-            width: 100%;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 28px;
-        }
-
-        .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
-        }
-
         .drop-zone {
-            border: 3px dashed #667eea;
-            border-radius: 12px;
-            padding: 60px 20px;
-            text-align: center;
-            transition: all 0.3s ease;
-            background: #f8f9ff;
-            cursor: pointer;
-        }
-
-        .drop-zone:hover {
-            border-color: #764ba2;
-            background: #f0f2ff;
+            transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
         }
 
         .drop-zone.drag-over {
-            border-color: #764ba2;
-            background: #e8ebff;
-            transform: scale(1.02);
-        }
-
-        .drop-zone-icon {
-            font-size: 48px;
-            margin-bottom: 20px;
-        }
-
-        .drop-zone-text {
-            color: #667eea;
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-
-        .drop-zone-hint {
-            color: #999;
-            font-size: 14px;
-        }
-
-        .file-input {
-            display: none;
-        }
-
-        .status {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 8px;
-            display: none;
-        }
-
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .status.info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
-        }
-
-        .download-btn {
-            display: none;
-            margin-top: 20px;
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .download-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .download-btn:active {
-            transform: translateY(0);
-        }
-
-        .info-box {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f8f9ff;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-
-        .info-box h3 {
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-
-        .info-box ul {
-            color: #666;
-            font-size: 14px;
-            margin-left: 20px;
-        }
-
-        .info-box li {
-            margin-bottom: 5px;
+            border-color: rgba(79, 70, 229, 0.65);
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 30px 70px rgba(79, 70, 229, 0.25);
+            transform: translateY(-4px);
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <h1>Excel Debit Converter</h1>
-        <p class="subtitle">Add minus signs to debit amounts in your Excel files</p>
+<body class="min-h-screen bg-slate-950 bg-[radial-gradient(circle_at_top,_rgba(79,70,229,0.35),_transparent_55%)] px-4 py-10 font-sans text-slate-100">
+    <main class="mx-auto w-full max-w-3xl">
+        <div class="relative overflow-hidden rounded-[32px] border border-white/10 bg-white/10 p-1 shadow-[0_35px_80px_rgba(15,23,42,0.55)] backdrop-blur">
+            <div class="pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true">
+                <div class="absolute -left-10 top-6 h-32 w-32 rounded-full bg-indigo-500/50 blur-3xl"></div>
+                <div class="absolute right-0 bottom-0 h-40 w-40 rounded-full bg-fuchsia-500/40 blur-3xl"></div>
+            </div>
 
-        <div class="drop-zone" id="dropZone">
-            <div class="drop-zone-icon">📊</div>
-            <div class="drop-zone-text">Drag & Drop Excel File Here</div>
-            <div class="drop-zone-hint">or click to browse</div>
+            <div class="rounded-[28px] bg-white px-8 py-10 text-slate-900 sm:px-12 sm:py-12">
+                <div class="flex flex-col items-center gap-3 text-center">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-600 ring-1 ring-indigo-100">
+                        Excel to CSV utility
+                    </span>
+                    <h1 class="text-3xl font-bold text-slate-900 sm:text-4xl">Excel Debit Converter</h1>
+                    <p class="text-base text-slate-600">Add minus signs to debit amounts, auto-fill service charge details, and export a clean CSV.</p>
+                </div>
+
+                <div class="drop-zone mt-10 flex cursor-pointer flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/80 p-10 text-center shadow-inner" id="dropZone">
+                    <div class="text-5xl">📊</div>
+                    <div class="text-xl font-semibold text-slate-800">Drag & Drop Excel File Here</div>
+                    <p class="text-sm text-slate-500">We support .xlsx and .xls files</p>
+                    <div class="text-sm font-semibold text-indigo-600">or click to browse</div>
+                </div>
+
+                <input type="file" id="fileInput" class="sr-only" accept=".xlsx,.xls">
+
+                <div class="status hidden mt-6 rounded-2xl border px-5 py-4 text-sm font-semibold shadow-sm" id="status"></div>
+
+                <button type="button" class="hidden mt-6 w-full rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-6 py-4 text-base font-semibold text-white shadow-lg shadow-indigo-500/40 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500" id="downloadBtn">
+                    Download Modified CSV
+                </button>
+
+                <div class="mt-10 rounded-2xl border border-slate-100 bg-slate-50/70 p-6">
+                    <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">How it works</h3>
+                    <ul class="mt-4 space-y-3 text-sm text-slate-600">
+                        <li class="flex items-start gap-3 rounded-xl bg-white/80 p-3 shadow-sm ring-1 ring-slate-100">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-indigo-500"></span>
+                            <span>Upload your bank statement Excel file.</span>
+                        </li>
+                        <li class="flex items-start gap-3 rounded-xl bg-white/80 p-3 shadow-sm ring-1 ring-slate-100">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-indigo-500"></span>
+                            <span>The app finds debit rows and flips the amounts to negatives.</span>
+                        </li>
+                        <li class="flex items-start gap-3 rounded-xl bg-white/80 p-3 shadow-sm ring-1 ring-slate-100">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-indigo-500"></span>
+                            <span>Service-charge rows get the default “IBS Lithaunia” details when missing.</span>
+                        </li>
+                        <li class="flex items-start gap-3 rounded-xl bg-white/80 p-3 shadow-sm ring-1 ring-slate-100">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-indigo-500"></span>
+                            <span>Download the normalized data as a CSV instantly.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
         </div>
-
-        <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls">
-
-        <div class="status" id="status"></div>
-
-        <button class="download-btn" id="downloadBtn">Download Modified File</button>
-
-        <div class="info-box">
-            <h3>How it works:</h3>
-            <ul>
-                <li>Upload your bank statement Excel file</li>
-                <li>The app identifies debit amounts (positive values in "Debit" column)</li>
-                <li>Adds minus signs to all debit amounts</li>
-                <li>Download the modified file</li>
-            </ul>
-        </div>
-    </div>
+    </main>
 
     <script>
         let processedWorkbook = null;
+        let processedCsv = '';
         let originalFileName = '';
 
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
         const status = document.getElementById('status');
         const downloadBtn = document.getElementById('downloadBtn');
+        const statusBaseClasses = 'status mt-6 rounded-2xl border px-5 py-4 text-sm font-semibold shadow-sm';
+        const statusVariants = {
+            success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+            error: 'bg-rose-50 border-rose-200 text-rose-900',
+            info: 'bg-sky-50 border-sky-200 text-sky-900'
+        };
 
         // Click to upload
         dropZone.addEventListener('click', () => {
@@ -226,10 +123,11 @@
             }
         });
 
-        function showStatus(message, type) {
+        function showStatus(message, type = 'info') {
             status.textContent = message;
-            status.className = `status ${type}`;
-            status.style.display = 'block';
+            const variant = statusVariants[type] || statusVariants.info;
+            status.className = `${statusBaseClasses} ${variant}`;
+            status.classList.remove('hidden');
         }
 
         function handleFile(file) {
@@ -238,9 +136,11 @@
                 return;
             }
 
+            processedWorkbook = null;
+            processedCsv = '';
             originalFileName = file.name;
             showStatus('Processing file...', 'info');
-            downloadBtn.style.display = 'none';
+            downloadBtn.classList.add('hidden');
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -249,10 +149,17 @@
                     const workbook = XLSX.read(data, { type: 'array' });
 
                     processWorkbook(workbook);
+                    const csvData = generateCsvFromWorkbook(workbook);
+
+                    if (!csvData.trim()) {
+                        showStatus('Processed workbook does not contain data to convert to CSV.', 'error');
+                        return;
+                    }
 
                     processedWorkbook = workbook;
-                    showStatus('✓ File processed successfully! Debit amounts now have minus signs.', 'success');
-                    downloadBtn.style.display = 'block';
+                    processedCsv = csvData;
+                    showStatus('✓ File processed successfully! Debit amounts now have minus signs and CSV is ready.', 'success');
+                    downloadBtn.classList.remove('hidden');
                 } catch (error) {
                     showStatus('Error processing file: ' + error.message, 'error');
                 }
@@ -270,9 +177,11 @@
                 const worksheet = workbook.Sheets[sheetName];
                 const range = XLSX.utils.decode_range(worksheet['!ref']);
 
-                // Find the payment type column and amount column
+                // Find the columns we need
                 let paymentTypeCol = -1;
                 let amountCol = -1;
+                let paymentDetailsCol = -1;
+                let operationTypeCol = -1;
 
                 // Search headers
                 for (let col = range.s.c; col <= range.e.c; col++) {
@@ -286,6 +195,12 @@
                         if (header.includes('operation amount') || header.includes('amount')) {
                             amountCol = col;
                         }
+                        if (header.includes('operation type')) {
+                            operationTypeCol = col;
+                        }
+                        if (header.includes('payment detail')) {
+                            paymentDetailsCol = col;
+                        }
                     }
                 }
 
@@ -294,21 +209,63 @@
                     for (let row = range.s.r + 1; row <= range.e.r; row++) {
                         const typeAddress = XLSX.utils.encode_cell({ r: row, c: paymentTypeCol });
                         const amountAddress = XLSX.utils.encode_cell({ r: row, c: amountCol });
+                        const operationTypeAddress = operationTypeCol !== -1
+                            ? XLSX.utils.encode_cell({ r: row, c: operationTypeCol })
+                            : null;
+                        const detailsAddress = paymentDetailsCol !== -1
+                            ? XLSX.utils.encode_cell({ r: row, c: paymentDetailsCol })
+                            : null;
 
                         const typeCell = worksheet[typeAddress];
                         const amountCell = worksheet[amountAddress];
+                        const operationTypeCell = operationTypeAddress ? worksheet[operationTypeAddress] : null;
+                        const detailsCell = detailsAddress ? worksheet[detailsAddress] : null;
 
-                        // If payment type is DEBIT, make amount negative
-                        if (typeCell && typeCell.v &&
-                            typeof typeCell.v === 'string' &&
-                            typeCell.v.toUpperCase() === 'DEBIT') {
+                        const typeValue = typeCell && typeCell.v !== null && typeCell.v !== undefined
+                            ? String(typeCell.v).trim().toLowerCase()
+                            : '';
 
-                            if (amountCell && amountCell.v !== null && amountCell.v !== undefined && amountCell.v !== '') {
-                                const value = parseFloat(amountCell.v);
-                                if (!isNaN(value) && value > 0) {
-                                    amountCell.v = -Math.abs(value);
-                                    amountCell.t = 'n';
+                        if (typeValue === 'debit' && amountCell && amountCell.v !== null && amountCell.v !== undefined && amountCell.v !== '') {
+                            const amountRaw = amountCell.v;
+                            const numericValue = typeof amountRaw === 'number'
+                                ? amountRaw
+                                : (() => {
+                                    let normalized = String(amountRaw).replace(/\s/g, '');
+                                    if (normalized.includes(',') && normalized.includes('.')) {
+                                        normalized = normalized.replace(/,/g, '');
+                                    } else if (normalized.includes(',')) {
+                                        normalized = normalized.replace(/,/g, '.');
+                                    }
+                                    return parseFloat(normalized);
+                                })();
+
+                            if (!isNaN(numericValue) && numericValue > 0) {
+                                const newValue = -Math.abs(numericValue);
+                                amountCell.v = newValue;
+                                amountCell.t = 'n';
+                                if ('w' in amountCell) {
+                                    delete amountCell.w;
                                 }
+                            }
+                        }
+
+                        const operationTypeValue = operationTypeCell && operationTypeCell.v !== null && operationTypeCell.v !== undefined
+                            ? String(operationTypeCell.v).trim().toLowerCase()
+                            : '';
+
+                        const isServiceCharge = typeValue === 'outgoing payment service charge' ||
+                            operationTypeValue === 'outgoing payment service charge';
+
+                        if (isServiceCharge && paymentDetailsCol !== -1) {
+                            const existingDetails = detailsCell && detailsCell.v !== null && detailsCell.v !== undefined
+                                ? String(detailsCell.v).trim()
+                                : '';
+
+                            if (!existingDetails) {
+                                worksheet[detailsAddress] = {
+                                    t: 's',
+                                    v: 'IBS Lithuania'
+                                };
                             }
                         }
                     }
@@ -316,32 +273,54 @@
             });
         }
 
+        function generateCsvFromWorkbook(workbook) {
+            const multipleSheets = workbook.SheetNames.length > 1;
+            const csvChunks = workbook.SheetNames.map(sheetName => {
+                const worksheet = workbook.Sheets[sheetName];
+                if (!worksheet || !worksheet['!ref']) {
+                    return '';
+                }
+
+                const csv = XLSX.utils.sheet_to_csv(worksheet, { blankrows: false });
+                if (!csv.trim()) {
+                    return '';
+                }
+
+                if (multipleSheets) {
+                    // Prefix each sheet when exporting so merged CSV stays understandable.
+                    return `# Sheet: ${sheetName}\n${csv.trimEnd()}`;
+                }
+
+                return csv.trimEnd();
+            }).filter(Boolean);
+
+            if (!csvChunks.length) {
+                return '';
+            }
+
+            return csvChunks.join('\n\n') + '\n';
+        }
+
         downloadBtn.addEventListener('click', () => {
-            if (!processedWorkbook) {
-                showStatus('No file to download', 'error');
+            if (!processedWorkbook || !processedCsv.trim()) {
+                showStatus('No CSV data to download', 'error');
                 return;
             }
 
             try {
-                const wbout = XLSX.write(processedWorkbook, {
-                    bookType: 'xlsx',
-                    type: 'array',
-                    cellStyles: true
-                });
-
-                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                const blob = new Blob([processedCsv], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = originalFileName.replace(/\.xlsx?$/i, '_modified.xlsx');
+                a.download = originalFileName.replace(/\.xlsx?$/i, '_modified.csv');
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
 
-                showStatus('✓ File downloaded successfully!', 'success');
+                showStatus('✓ CSV downloaded successfully!', 'success');
             } catch (error) {
-                showStatus('Error downloading file: ' + error.message, 'error');
+                showStatus('Error downloading CSV: ' + error.message, 'error');
             }
         });
     </script>
